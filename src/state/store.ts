@@ -54,3 +54,7 @@ export function notify(notice: Omit<Notice, 'id'>, id: string): void {
   commit({ notices: [...state.notices.filter((n) => n.id !== id), { ...notice, id }] })
 }
 export const dismissNotice = (id: string): void => commit({ notices: state.notices.filter((n) => n.id !== id) })
+/** «Ti ha dato questa consegna» ha finito il suo compito quando il rider la apre o la fa avanzare. */
+export function seenAssignment(orderId: string): void {
+  if (state.notices.some((n) => n.id === `order:${orderId}` && n.text === 'notice.assigned')) dismissNotice(`order:${orderId}`)
+}

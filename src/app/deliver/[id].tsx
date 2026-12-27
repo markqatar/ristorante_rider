@@ -48,9 +48,9 @@ function Deliver({ order, onSent }: { order: RiderOrder; onSent: () => void }) {
     router.dismissTo('/')
   }
   return (
-    <ScrollView style={kit.screen} contentContainerStyle={kit.page} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    <ScrollView style={kit.screen} contentContainerStyle={kit.page} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
       <T kind="heading">{numberOf(order)}{order.customer.name ? ` · ${order.customer.name}` : ''}</T>
-      <CashLine order={order} kind="big" />
+      <CashLine order={order} big />
       {due > 0 ? (
         <>
           <Field

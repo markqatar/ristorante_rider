@@ -1,9 +1,10 @@
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router'
+import { DarkTheme, Stack, ThemeProvider, useRouter } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { AppProvider, useApp } from '~/state/app'
+import { IconButton } from '~/ui/kit'
 import { ToastProvider } from '~/ui/toast'
 import { color } from '~/ui/theme'
 
@@ -27,6 +28,14 @@ export default function RootLayout() {
   )
 }
 
+/** Su una schermata sopra le altre: si chiude anche senza trascinarla giù */
+function Close() {
+  const { t } = useApp()
+  const router = useRouter()
+  return <IconButton name="close" label={t('common.close')} onPress={() => router.back()} tone="text" />
+}
+const modal = { presentation: 'modal', headerLeft: () => <Close /> } as const
+
 function Screens() {
   const { t, phase } = useApp()
   const starting = phase === 'starting'
@@ -41,8 +50,8 @@ function Screens() {
       <Stack.Protected guard={phase === 'in'}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="order/[id]" options={{ title: '' }} />
-        <Stack.Screen name="deliver/[id]" options={{ presentation: 'modal', title: t('deliver.title') }} />
-        <Stack.Screen name="problem/[id]" options={{ presentation: 'modal', title: t('problem.title') }} />
+        <Stack.Screen name="deliver/[id]" options={{ ...modal, title: t('deliver.title') }} />
+        <Stack.Screen name="problem/[id]" options={{ ...modal, title: t('problem.title') }} />
       </Stack.Protected>
       <Stack.Protected guard={phase === 'out'}>
         <Stack.Screen name="login" options={{ headerShown: false }} />

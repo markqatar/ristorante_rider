@@ -6,6 +6,7 @@ import type { RiderOrder, RiderOrderView } from '@/lib/rider/types'
 import { ltr } from '@/lib/bidi'
 import { clockTime, isReady, readyTogether } from '~/logic/orders'
 import { useApp } from '~/state/app'
+import { seenAssignment } from '~/state/store'
 import { act, loadOrder, release } from '~/state/work'
 import { Button, Card, Empty, Loading, Notice, styles as kit, T } from '~/ui/kit'
 import { callPhone, CashLine, knownProblem, navigateTo, numberOf, OrderHead } from '~/ui/order'
@@ -52,6 +53,7 @@ function Mine({ order, waiting }: { order: RiderOrder; waiting: boolean }) {
   const { bottom } = useSafeAreaInsets()
   const [releasing, setReleasing] = useState(false)
   const picked = order.pickedUpAt !== null
+  useEffect(() => seenAssignment(order.id), [order.id])
 
   const leave = (orders: RiderOrder[]) => {
     for (const o of orders) void act(o, { kind: 'pickup' })
@@ -127,7 +129,7 @@ function Details({ order, waiting }: { order: RiderOrder; waiting?: boolean }) {
     <>
       <OrderHead order={order} waiting={waiting} />
       <Card>
-        <CashLine order={order} kind="big" />
+        <CashLine order={order} big />
         {order.payment === 'unpaid_online' && <T kind="small" tone="muted">{t('cash.unpaidOnlineText')}</T>}
       </Card>
       <Card>
@@ -166,12 +168,14 @@ function Details({ order, waiting }: { order: RiderOrder; waiting?: boolean }) {
 }
 
 function Other({ order, waiting }: { order: RiderOrderView; waiting: boolean }) {
-  const { t, money } = useApp()
+  const { t, money, notices } = useApp()
+  /** L'avviso su questo ordine dice già che cosa è successo */
+  const told = notices.some((n) => n.id === `order:${order.id}`)
   const why = order.access === 'full' ? (order.deliveredAt ? 'delivered' : null) : order.why
   return (
     <ScrollView contentContainerStyle={styles.page}>
       <Notices />
-      {why && !waiting && (
+      {why && !waiting && !told && (
         <Notice
           tone={why === 'delivered' ? 'info' : 'danger'}
           text={why === 'delivered' && order.deliveredAt ? t('order.deliveredAt', { time: ltr(clockTime(order.deliveredAt)) }) : t(`order.why_${why}`)}

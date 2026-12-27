@@ -5,7 +5,7 @@ import { ltr } from '@/lib/bidi'
 import { isReady, mapsUrl, minutesSince, type MapsApp } from '~/logic/orders'
 import { useApp } from '~/state/app'
 import { serverNow } from '~/state/store'
-import { Icon, styles as kit, T, type IconName, type TProps } from '~/ui/kit'
+import { Icon, styles as kit, T, type IconName } from '~/ui/kit'
 import { color, space } from '~/ui/theme'
 import type { Translate } from '~/texts'
 
@@ -38,31 +38,46 @@ export function OrderHead({ order, waiting }: { order: RiderOrderBase & { picked
   )
 }
 
-/** Quanto incassare, in una riga: la cosa che non deve sfuggire. */
-export function CashLine({ order, kind = 'label' }: { order: RiderOrderBase & { payment?: RiderOrder['payment'] }; kind?: TProps['kind'] }) {
+/** Quanto incassare: la cosa che non deve sfuggire. In grande, etichetta e importo stanno su due righe. */
+export function CashLine({ order, big }: { order: RiderOrderBase & { payment?: RiderOrder['payment'] }; big?: boolean }) {
   const { t, money } = useApp()
+  const kind = big ? 'big' : 'label'
   if (order.payment === 'unpaid_online') return <T kind={kind} tone="danger">{t('cash.unpaidOnline')}</T>
+  if (big && order.cashDue > 0) {
+    return (
+      <View accessible accessibilityLabel={t('cash.collect', { amount: money(order.cashDue) })}>
+        <T kind="small" tone="muted">{t('cash.due')}</T>
+        <T kind="big" style={kit.number}>{money(order.cashDue)}</T>
+      </View>
+    )
+  }
   return order.cashDue > 0
     ? <T kind={kind} style={kit.number}>{t('cash.collect', { amount: money(order.cashDue) })}</T>
     : <T kind={kind} tone="accentText">{t('cash.paid')}</T>
 }
 
-/** Una consegna dell'elenco: tutta la scheda si tocca. */
-export function OrderCard({ order, waiting, onPress, children }: {
+/** Una consegna dell'elenco: le sue si aprono toccando la scheda. */
+export function OrderCard({ order, address, waiting, onPress, children }: {
   order: RiderOrderBase & { pickedUpAt?: string | null; payment?: RiderOrder['payment']; problem?: RiderOrder['problem'] }
-  waiting?: boolean; onPress?: () => void; children?: ReactNode
+  address?: string; waiting?: boolean; onPress?: () => void; children?: ReactNode
 }) {
   const { t } = useApp()
   const pieces = t('order.pieces', { n: ltr(String(order.pieces)) })
+  const body = (
+    <>
+      <OrderHead order={order} waiting={waiting} />
+      <T kind="heading">{order.area ?? t('order.noArea')}</T>
+      <T kind="small" tone="muted">{t('order.pickupAt', { branch: order.branch.name })} · {pieces}</T>
+      {order.problem && <Chip text={t(`problem.${knownProblem(order.problem.code)}`)} tone="danger" icon="alert-circle-outline" />}
+      <CashLine order={order} />
+      {address ? <T kind="small" tone="muted" numberOfLines={2}>{address}</T> : null}
+    </>
+  )
   return (
     <View style={styles.card}>
-      <Pressable accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress} style={({ pressed }) => [styles.body, pressed && kit.pressed]}>
-        <OrderHead order={order} waiting={waiting} />
-        <T kind="heading">{order.area ?? t('order.noArea')}</T>
-        <T kind="small" tone="muted">{t('order.pickupAt', { branch: order.branch.name })} · {pieces}</T>
-        {order.problem && <Chip text={t(`problem.${knownProblem(order.problem.code)}`)} tone="danger" icon="alert-circle-outline" />}
-        <CashLine order={order} />
-      </Pressable>
+      {onPress
+        ? <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.body, pressed && kit.pressed]}>{body}</Pressable>
+        : <View accessible style={styles.body}>{body}</View>}
       {children}
     </View>
   )

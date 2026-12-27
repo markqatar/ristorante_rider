@@ -44,6 +44,7 @@
     "noBranchText": "The restaurant has not given you a branch yet. Ask them to set it on your employee record."
   },
   "cash": {
+    "due": "To collect",
     "collect": "Collect {{amount}}",
     "paid": "Already paid",
     "unpaidOnline": "Payment not received",

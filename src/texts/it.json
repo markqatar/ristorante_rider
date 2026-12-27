@@ -44,6 +44,7 @@
     "noBranchText": "Il ristorante non ti ha ancora assegnato una filiale. Chiedi di farlo dalla tua scheda dipendente."
   },
   "cash": {
+    "due": "Da incassare",
     "collect": "Da incassare {{amount}}",
     "paid": "Già pagato",
     "unpaidOnline": "Pagamento non arrivato",

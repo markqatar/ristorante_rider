@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ScrollView } from 'react-native'
+import { useRef, useState } from 'react'
+import { ScrollView, type TextInputInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useApp } from '~/state/app'
 import { signIn } from '~/state/session'
@@ -12,16 +12,18 @@ export default function Login() {
   const { top } = useSafeAreaInsets()
   const [login, setLogin] = useState('')
   const [password, setPassword] = useState('')
+  const passwordField = useRef<TextInputInstance>(null)
   const [busy, setBusy] = useState(false)
   /** Chiave e variabili, non il testo: cambiando lingua cambia anche l'errore */
   const [error, setError] = useState<{ key: string; minutes: number } | null>(null)
 
-  const submit = async () => {
+  /** Dalla tastiera arriva il testo del campo: «Vai» può precedere l'aggiornamento dell'ultima lettera */
+  const submit = async (typed = password) => {
     if (busy) return
-    if (login.trim().length < 3 || !password) return setError({ key: 'login.missing', minutes: 0 })
+    if (login.trim().length < 3 || !typed) return setError({ key: 'login.missing', minutes: 0 })
     setBusy(true)
     setError(null)
-    const result = await signIn(login, password)
+    const result = await signIn(login, typed)
     // Entrando questa schermata sparisce da sola
     if (result.ok) return
     setBusy(false)
@@ -31,7 +33,7 @@ export default function Login() {
   return (
     <ScrollView
       style={kit.screen} contentContainerStyle={[kit.page, { paddingTop: top + space.xl * 2 }]}
-      keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets
     >
       <T kind="title" accessibilityRole="header">{t('login.title')}</T>
       {ended && <Notice text={t('login.ended')} />}
@@ -39,10 +41,11 @@ export default function Login() {
       <Field
         label={t('login.login')} value={login} onChangeText={setLogin}
         keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="username" textContentType="username" returnKeyType="next"
+        submitBehavior="submit" onSubmitEditing={() => passwordField.current?.focus()}
       />
       <Field
-        label={t('login.password')} value={password} onChangeText={setPassword} secureTextEntry
-        autoComplete="current-password" textContentType="password" returnKeyType="go" onSubmitEditing={() => void submit()}
+        ref={passwordField} label={t('login.password')} value={password} onChangeText={setPassword} secureTextEntry
+        autoComplete="current-password" textContentType="password" returnKeyType="go" onSubmitEditing={(event) => void submit(event.nativeEvent.text)}
       />
       {error && <Notice tone="danger" text={t(error.key, { minutes: error.minutes })} />}
       <Button label={t(busy ? 'login.entering' : 'login.enter')} busy={busy} onPress={() => void submit()} />

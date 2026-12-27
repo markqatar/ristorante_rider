@@ -7,7 +7,7 @@ import { color, space } from '~/ui/theme'
 const ToastContext = createContext<(text: string, tone?: 'danger') => void>(() => {})
 export const useToast = () => use(ToastContext)
 
-/** Una conferma o un rifiuto, sopra la barra delle schede; anche letti ad alta voce. */
+/** Una conferma o un rifiuto, sopra i pulsanti in fondo; anche letti ad alta voce. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<{ text: string; tone?: 'danger' } | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext value={show}>
       {children}
       {toast && (
-        <View pointerEvents="none" style={[styles.place, { bottom: bottom + 64 }]}>
+        <View pointerEvents="none" style={[styles.place, { bottom: bottom + 124 }]}>
           <View style={styles.toast}><Icon name={toast.tone ? 'alert-circle' : 'checkmark-circle'} size={20} tone={toast.tone ?? 'accentText'} /><T kind="small" style={styles.text}>{toast.text}</T></View>
         </View>
       )}

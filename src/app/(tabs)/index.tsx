@@ -49,9 +49,10 @@ export default function Deliveries() {
           </OrderCard>
         ))}
         {view && tab === 'mine' && view.mine.map((order) => (
-          <OrderCard key={order.id} order={order} waiting={view.waiting.has(order.id)} onPress={() => router.push({ pathname: '/order/[id]', params: { id: order.id } })}>
-            <T kind="small" tone="muted" numberOfLines={2} style={styles.address}>{order.address.map((l) => l.value).join(', ')}</T>
-          </OrderCard>
+          <OrderCard
+            key={order.id} order={order} address={order.address.map((l) => l.value).join(', ')} waiting={view.waiting.has(order.id)}
+            onPress={() => router.push({ pathname: '/order/[id]', params: { id: order.id } })}
+          />
         ))}
         {view && view[tab].length === 0 && (
           tab === 'free'
@@ -68,5 +69,4 @@ const styles = StyleSheet.create({
   tab: { flex: 1, minHeight: 46, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   tabOn: { backgroundColor: color.accent },
   take: { margin: space.l, marginTop: 0 },
-  address: { paddingHorizontal: space.l, paddingBottom: space.l, marginTop: -space.s },
 })

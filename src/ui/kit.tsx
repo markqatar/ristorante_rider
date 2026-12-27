@@ -1,8 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, ReactNode, Ref } from 'react'
 import {
   ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View,
-  type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
+  type StyleProp, type TextInputInstance, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native'
 import { color, isRtl, space, TAP } from '~/ui/theme'
 
@@ -101,7 +101,7 @@ export function Choice({ label, checked, disabled, onPress }: { label: string; c
   )
 }
 
-export function Field({ label, required, error, multiline, style, ...input }: TextInputProps & { label: string; required?: boolean; error?: boolean }) {
+export function Field({ label, required, error, multiline, style, ...input }: TextInputProps & { label: string; required?: boolean; error?: boolean; ref?: Ref<TextInputInstance> }) {
   return (
     <View style={styles.field}>
       <T kind="small" tone={error ? 'danger' : 'muted'}>{label}{required ? ' *' : ''}</T>

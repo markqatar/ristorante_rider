@@ -5,7 +5,7 @@ import { changesBetween } from '~/logic/orders'
 import { actionBody, nextAction, readOutcome, withOrder, type QueuedAction } from '~/logic/queue'
 import { call } from '~/state/api'
 import { writePlain } from '~/state/device'
-import { commit, getState, notify, serverNow } from '~/state/store'
+import { commit, getState, notify, seenAssignment, serverNow } from '~/state/store'
 
 // L'elenco delle consegne e le azioni del rider.
 
@@ -132,6 +132,7 @@ export async function act(order: RiderOrder, work: Work): Promise<void> {
     reason: work.kind === 'pickup' ? null : work.reason,
     note: work.kind === 'pickup' ? null : work.note,
   }
+  seenAssignment(order.id)
   await saveQueue([...queue, action])
   await flush()
 }
